@@ -1,0 +1,7 @@
+.git
+.idea
+target
+.env
+*.iml
+README.md
+api-requests.http
