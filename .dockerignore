@@ -4,4 +4,7 @@ target
 .env
 *.iml
 README.md
-api-requests.http
+requests.http
+docs/
+ESTRUTURA_DO_PROJETO.md
+*.insomnia.yaml

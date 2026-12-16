@@ -23,6 +23,6 @@ public record ChamadoDetalheRespostaDTO(
         String solicitanteNome,
         Long tecnicoId,
         String tecnicoNome,
-        List<InteracaoRespostaDTO> interacoes
+        List<InteracaoResponse> interacoes
 ) {
 }

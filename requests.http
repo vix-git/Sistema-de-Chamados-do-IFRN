@@ -1,0 +1,99 @@
+@baseUrl = http://localhost:8080
+@adminEmail = admin@ifrn.edu.br
+@adminSenha = Admin123!
+@demoSenha = ExemploLocal-123!
+@setorId = 1
+@categoriaId = 2
+
+### Login administrativo
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{"email":"{{adminEmail}}","senha":"{{adminSenha}}"}
+
+> {% client.global.set("adminToken", response.body.token); %}
+
+### Cadastrar técnico. Use um sufixo novo para repetir a demonstração.
+POST {{baseUrl}}/usuarios
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{"nome":"Técnico Demo","email":"tecnico-demo@example.test","senha":"{{demoSenha}}","matricula":"T20261","setorId":{{setorId}}}
+
+> {% client.global.set("tecnicoId", response.body.id); %}
+
+### Registrar solicitante
+POST {{baseUrl}}/auth/registrar
+Content-Type: application/json
+
+{"nome":"Solicitante Demo","email":"solicitante-demo@example.test","senha":"{{demoSenha}}","matricula":"S20261"}
+
+### Login como solicitante
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{"email":"solicitante-demo@example.test","senha":"{{demoSenha}}"}
+
+> {% client.global.set("solicitanteToken", response.body.token); %}
+
+### Abrir chamado
+POST {{baseUrl}}/chamados
+Authorization: Bearer {{solicitanteToken}}
+Content-Type: application/json
+
+{"titulo":"Rede indisponível","descricao":"Sem acesso à internet","local":"Laboratório","categoriaId":{{categoriaId}}}
+
+> {% client.global.set("chamadoId", response.body.id); %}
+
+### Login como técnico
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{"email":"tecnico-demo@example.test","senha":"{{demoSenha}}"}
+
+> {% client.global.set("tecnicoToken", response.body.token); %}
+
+### Assumir
+PATCH {{baseUrl}}/chamados/{{chamadoId}}/assumir
+Authorization: Bearer {{tecnicoToken}}
+
+### Interagir
+POST {{baseUrl}}/chamados/{{chamadoId}}/interacoes
+Authorization: Bearer {{tecnicoToken}}
+Content-Type: application/json
+
+{"texto":"Diagnóstico realizado."}
+
+### Resolver
+PATCH {{baseUrl}}/chamados/{{chamadoId}}/resolver
+Authorization: Bearer {{tecnicoToken}}
+Content-Type: application/json
+
+{"solucao":"Conexão restabelecida."}
+
+### Consultar chamado finalizado
+GET {{baseUrl}}/chamados/{{chamadoId}}
+Authorization: Bearer {{solicitanteToken}}
+
+### Consultar sem credencial. Esperado 401.
+GET {{baseUrl}}/chamados/{{chamadoId}}
+
+### Solicitante tentando assumir. Esperado 403.
+PATCH {{baseUrl}}/chamados/{{chamadoId}}/assumir
+Authorization: Bearer {{solicitanteToken}}
+
+### Listagem com filtros e paginação
+GET {{baseUrl}}/chamados?status=RESOLVIDO&setorId={{setorId}}&page=0&size=10&sort=dataAbertura,desc
+Authorization: Bearer {{adminToken}}
+
+### Categorias de um setor
+GET {{baseUrl}}/setores/{{setorId}}/categorias?nome=internet
+Authorization: Bearer {{solicitanteToken}}
+
+### Desativar técnico. O token anterior passa a receber 401.
+PATCH {{baseUrl}}/usuarios/{{tecnicoId}}/desativar
+Authorization: Bearer {{adminToken}}
+
+### Confirmar invalidação do token
+GET {{baseUrl}}/chamados
+Authorization: Bearer {{tecnicoToken}}

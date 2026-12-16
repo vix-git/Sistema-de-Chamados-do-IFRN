@@ -3,7 +3,7 @@ package br.edu.ifrn.chamados.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-public record SetorEntradaDTO(
+public record SetorRequest(
         @NotBlank(message = "O nome do setor é obrigatório.")
         @Size(max = 120, message = "O nome do setor deve ter no máximo 120 caracteres.")
         String nome,

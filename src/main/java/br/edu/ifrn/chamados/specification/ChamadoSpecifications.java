@@ -3,6 +3,8 @@ package br.edu.ifrn.chamados.specification;
 import br.edu.ifrn.chamados.model.Chamado;
 import br.edu.ifrn.chamados.model.PrioridadeChamado;
 import br.edu.ifrn.chamados.model.StatusChamado;
+import br.edu.ifrn.chamados.model.TipoUsuario;
+import br.edu.ifrn.chamados.model.Usuario;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.time.LocalDateTime;
@@ -34,10 +36,24 @@ public final class ChamadoSpecifications {
         );
     }
 
-    public static Specification<Chamado> porUsuario(Long usuarioId, boolean solicitante, StatusChamado status) {
-        return (root, query, builder) -> builder.and(
-                builder.equal(root.get(solicitante ? "solicitante" : "tecnico").get("id"), usuarioId),
-                status == null ? builder.conjunction() : builder.equal(root.get("status"), status)
-        );
+    public static Specification<Chamado> visivelPara(Usuario usuario) {
+        return switch (usuario.getTipo()) {
+            case ADMIN -> Specification.unrestricted();
+            case SOLICITANTE -> (root, query, builder) -> builder.equal(root.get("solicitante").get("id"),
+                    usuario.getId());
+            case TECNICO -> (root, query, builder) -> builder.equal(root.get("categoria").get("setor").get("id"),
+                    usuario.getSetor().getId());
+        };
+    }
+
+    public static Specification<Chamado> porUsuario(Long usuarioId, TipoUsuario tipo, StatusChamado status) {
+        return (root, query, builder) -> {
+            var vinculo = switch (tipo) {
+                case SOLICITANTE -> builder.equal(root.get("solicitante").get("id"), usuarioId);
+                case TECNICO -> builder.equal(root.get("tecnico").get("id"), usuarioId);
+                case ADMIN -> builder.disjunction();
+            };
+            return status == null ? vinculo : builder.and(vinculo, builder.equal(root.get("status"), status));
+        };
     }
 }

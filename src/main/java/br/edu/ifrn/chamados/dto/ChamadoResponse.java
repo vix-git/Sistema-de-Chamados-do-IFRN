@@ -5,7 +5,7 @@ import br.edu.ifrn.chamados.model.StatusChamado;
 
 import java.time.LocalDateTime;
 
-public record ChamadoResumoRespostaDTO(
+public record ChamadoResponse(
         Long id,
         String titulo,
         String local,

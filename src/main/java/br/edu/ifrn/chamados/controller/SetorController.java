@@ -1,8 +1,8 @@
 package br.edu.ifrn.chamados.controller;
 
 import br.edu.ifrn.chamados.dto.PaginaRespostaDTO;
-import br.edu.ifrn.chamados.dto.SetorEntradaDTO;
-import br.edu.ifrn.chamados.dto.SetorRespostaDTO;
+import br.edu.ifrn.chamados.dto.SetorRequest;
+import br.edu.ifrn.chamados.dto.SetorResponse;
 import br.edu.ifrn.chamados.service.SetorService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
@@ -31,25 +31,25 @@ public class SetorController {
     }
 
     @PostMapping
-    public ResponseEntity<SetorRespostaDTO> criar(@Valid @RequestBody SetorEntradaDTO entrada) {
-        SetorRespostaDTO resposta = setorService.criar(entrada);
+    public ResponseEntity<SetorResponse> criar(@Valid @RequestBody SetorRequest entrada) {
+        SetorResponse resposta = setorService.criar(entrada);
         return ResponseEntity.created(URI.create("/setores/" + resposta.id())).body(resposta);
     }
 
     @GetMapping
-    public PaginaRespostaDTO<SetorRespostaDTO> listar(
+    public PaginaRespostaDTO<SetorResponse> listar(
             @RequestParam(required = false) String nome,
             @PageableDefault(size = 10, sort = "id") Pageable pageable) {
         return setorService.listar(nome, pageable);
     }
 
     @GetMapping("/{id}")
-    public SetorRespostaDTO buscar(@PathVariable Long id) {
+    public SetorResponse buscar(@PathVariable Long id) {
         return setorService.buscar(id);
     }
 
     @PutMapping("/{id}")
-    public SetorRespostaDTO atualizar(@PathVariable Long id, @Valid @RequestBody SetorEntradaDTO entrada) {
+    public SetorResponse atualizar(@PathVariable Long id, @Valid @RequestBody SetorRequest entrada) {
         return setorService.atualizar(id, entrada);
     }
 

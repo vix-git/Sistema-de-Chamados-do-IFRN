@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-public record ChamadoAberturaEntradaDTO(
+public record ChamadoRequest(
         @NotBlank(message = "O título é obrigatório.")
         @Size(max = 160, message = "O título deve ter no máximo 160 caracteres.")
         String titulo,
@@ -17,8 +17,6 @@ public record ChamadoAberturaEntradaDTO(
         String local,
         @NotNull(message = "A categoriaId é obrigatória.")
         Long categoriaId,
-        @NotNull(message = "O solicitanteId é obrigatório.")
-        Long solicitanteId,
         PrioridadeChamado prioridade
 ) {
 }

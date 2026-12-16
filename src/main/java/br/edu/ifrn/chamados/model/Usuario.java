@@ -1,5 +1,6 @@
 package br.edu.ifrn.chamados.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -12,13 +13,15 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @Entity
 @Table(name = "usuarios")
-public class Usuario {
+public class Usuario implements UserDetails {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -29,6 +32,12 @@ public class Usuario {
 
     @Column(nullable = false, unique = true, length = 180)
     private String email;
+
+    @Column(length = 60)
+    private String senha;
+
+    @Column(nullable = false)
+    private boolean ativo;
 
     @Column(nullable = false, length = 40)
     private String matricula;
@@ -58,6 +67,22 @@ public class Usuario {
     public void setNome(String nome) { this.nome = nome; }
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
+    public void setSenha(String senha) { this.senha = senha; }
+    public boolean isAtivo() { return ativo; }
+    public void setAtivo(boolean ativo) { this.ativo = ativo; }
+    @Override
+    @JsonIgnore
+    public String getPassword() { return senha; }
+    @JsonIgnore
+    public String getSenha() { return senha; }
+    @Override
+    public String getUsername() { return email; }
+    @Override
+    public boolean isEnabled() { return ativo; }
+    @Override
+    public List<SimpleGrantedAuthority> getAuthorities() {
+        return List.of(new SimpleGrantedAuthority("ROLE_" + tipo.name()));
+    }
     public String getMatricula() { return matricula; }
     public void setMatricula(String matricula) { this.matricula = matricula; }
     public TipoUsuario getTipo() { return tipo; }

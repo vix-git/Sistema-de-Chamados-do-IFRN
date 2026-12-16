@@ -5,11 +5,11 @@ import org.springframework.data.domain.Page;
 import java.util.List;
 
 public record PaginaRespostaDTO<T>(
-        List<T> conteudo,
-        int pagina,
-        int tamanho,
-        long totalElementos,
-        int totalPaginas
+        List<T> content,
+        int number,
+        int size,
+        long totalElements,
+        int totalPages
 ) {
     public static <T> PaginaRespostaDTO<T> de(Page<T> pagina) {
         return new PaginaRespostaDTO<>(

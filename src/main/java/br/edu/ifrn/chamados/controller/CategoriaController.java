@@ -1,7 +1,7 @@
 package br.edu.ifrn.chamados.controller;
 
-import br.edu.ifrn.chamados.dto.CategoriaEntradaDTO;
-import br.edu.ifrn.chamados.dto.CategoriaRespostaDTO;
+import br.edu.ifrn.chamados.dto.CategoriaRequest;
+import br.edu.ifrn.chamados.dto.CategoriaResponse;
 import br.edu.ifrn.chamados.dto.PaginaRespostaDTO;
 import br.edu.ifrn.chamados.service.CategoriaService;
 import jakarta.validation.Valid;
@@ -31,13 +31,13 @@ public class CategoriaController {
     }
 
     @PostMapping("/categorias")
-    public ResponseEntity<CategoriaRespostaDTO> criar(@Valid @RequestBody CategoriaEntradaDTO entrada) {
-        CategoriaRespostaDTO resposta = categoriaService.criar(entrada);
+    public ResponseEntity<CategoriaResponse> criar(@Valid @RequestBody CategoriaRequest entrada) {
+        CategoriaResponse resposta = categoriaService.criar(entrada);
         return ResponseEntity.created(URI.create("/categorias/" + resposta.id())).body(resposta);
     }
 
     @GetMapping("/categorias")
-    public PaginaRespostaDTO<CategoriaRespostaDTO> listar(
+    public PaginaRespostaDTO<CategoriaResponse> listar(
             @RequestParam(required = false) String nome,
             @RequestParam(required = false) Long setorId,
             @PageableDefault(size = 10, sort = "id") Pageable pageable) {
@@ -45,12 +45,12 @@ public class CategoriaController {
     }
 
     @GetMapping("/categorias/{id}")
-    public CategoriaRespostaDTO buscar(@PathVariable Long id) {
+    public CategoriaResponse buscar(@PathVariable Long id) {
         return categoriaService.buscar(id);
     }
 
     @PutMapping("/categorias/{id}")
-    public CategoriaRespostaDTO atualizar(@PathVariable Long id, @Valid @RequestBody CategoriaEntradaDTO entrada) {
+    public CategoriaResponse atualizar(@PathVariable Long id, @Valid @RequestBody CategoriaRequest entrada) {
         return categoriaService.atualizar(id, entrada);
     }
 
@@ -61,9 +61,10 @@ public class CategoriaController {
     }
 
     @GetMapping("/setores/{id}/categorias")
-    public PaginaRespostaDTO<CategoriaRespostaDTO> listarPorSetor(
+    public PaginaRespostaDTO<CategoriaResponse> listarPorSetor(
             @PathVariable Long id,
+            @RequestParam(required = false) String nome,
             @PageableDefault(size = 10, sort = "id") Pageable pageable) {
-        return categoriaService.listarPorSetor(id, pageable);
+        return categoriaService.listarPorSetor(id, nome, pageable);
     }
 }

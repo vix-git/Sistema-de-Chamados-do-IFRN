@@ -1,0 +1,1694 @@
+type: collection.insomnia.rest/5.0
+schema_version: '5.1'
+name: Sistema de Chamados IFRN
+meta:
+  id: wrk_a70b6e4965865923bc3cbbdaad60665e
+  description: Execute a pasta Demonstração da entrevista isoladamente ou a coleção inteira em ordem. A primeira requisição
+    de autenticação renova os dados fictícios. Cada execução preserva os chamados criados para consulta posterior.
+collection:
+  - name: Autenticação
+    meta:
+      id: fld_dbd48b4ebe515b60aa17a1de60cef8b0
+      sortKey: 0
+    children:
+      - name: Login ADMIN
+        url: '{{ _.baseUrl }}/auth/login'
+        meta:
+          id: req_3d29c40a91d9560c92a5711273e14fd9
+          sortKey: 0
+        method: POST
+        headers:
+          - name: Content-Type
+            value: application/json
+        body:
+          mimeType: application/json
+          text: |
+            {
+              "email": "{{ _.adminEmail }}",
+              "senha": "{{ _.adminSenha }}"
+            }
+        scripts:
+          preRequest: |
+            insomnia.environment.set("sufixo", Date.now().toString(36) + Math.random().toString(36).slice(2, 7));
+          afterResponse: |
+            insomnia.test("HTTP 200", () => insomnia.expect(insomnia.response.code).to.eql(200));
+            if (insomnia.response.code === 200) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+              insomnia.test("Token Bearer", () => insomnia.expect(data.tipo).to.eql("Bearer"));
+              insomnia.test("Resposta contém token", () => insomnia.expect(data.token).to.exist);
+              if (data.token != null) insomnia.environment.set("adminToken", data.token);
+            }
+      - name: Registrar Solicitante
+        url: '{{ _.baseUrl }}/auth/registrar'
+        meta:
+          id: req_a4e205c761195aac8ef78c03b5511bd2
+          sortKey: 1000
+        method: POST
+        headers:
+          - name: Content-Type
+            value: application/json
+        body:
+          mimeType: application/json
+          text: |
+            {
+              "nome": "Solicitante",
+              "email": "aluno-{{ _.sufixo }}@example.test",
+              "senha": "{{ _.senhaDemo }}",
+              "matricula": "MAT{{ _.sufixo }}"
+            }
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 201", () => insomnia.expect(insomnia.response.code).to.eql(201));
+            if (insomnia.response.code === 201) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+              insomnia.test("Perfil solicitante", () => insomnia.expect(data.tipo).to.eql("SOLICITANTE"));
+              insomnia.test("Resposta contém id", () => insomnia.expect(data.id).to.exist);
+              if (data.id != null) insomnia.environment.set("solicitanteId", data.id);
+            }
+      - name: Login solicitante
+        url: '{{ _.baseUrl }}/auth/login'
+        meta:
+          id: req_38c75bb9b9265463a2506824839b10a9
+          sortKey: 2000
+        method: POST
+        headers:
+          - name: Content-Type
+            value: application/json
+        body:
+          mimeType: application/json
+          text: |
+            {
+              "email": "aluno-{{ _.sufixo }}@example.test",
+              "senha": "{{ _.senhaDemo }}"
+            }
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 200", () => insomnia.expect(insomnia.response.code).to.eql(200));
+            if (insomnia.response.code === 200) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+              insomnia.test("Token Bearer", () => insomnia.expect(data.tipo).to.eql("Bearer"));
+              insomnia.test("Resposta contém token", () => insomnia.expect(data.token).to.exist);
+              if (data.token != null) insomnia.environment.set("solicitanteToken", data.token);
+            }
+      - name: Registrar Outro solicitante
+        url: '{{ _.baseUrl }}/auth/registrar'
+        meta:
+          id: req_8e1252572cdb524280a2e9ef66784a11
+          sortKey: 3000
+        method: POST
+        headers:
+          - name: Content-Type
+            value: application/json
+        body:
+          mimeType: application/json
+          text: |
+            {
+              "nome": "Outro solicitante",
+              "email": "outro-aluno-{{ _.sufixo }}@example.test",
+              "senha": "{{ _.senhaDemo }}",
+              "matricula": "MAT{{ _.sufixo }}"
+            }
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 201", () => insomnia.expect(insomnia.response.code).to.eql(201));
+            if (insomnia.response.code === 201) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+              insomnia.test("Perfil solicitante", () => insomnia.expect(data.tipo).to.eql("SOLICITANTE"));
+              insomnia.test("Resposta contém id", () => insomnia.expect(data.id).to.exist);
+              if (data.id != null) insomnia.environment.set("outroSolicitanteId", data.id);
+            }
+      - name: Login outro solicitante
+        url: '{{ _.baseUrl }}/auth/login'
+        meta:
+          id: req_21c3add0cc3a5d2bbd5b9d96e53629da
+          sortKey: 4000
+        method: POST
+        headers:
+          - name: Content-Type
+            value: application/json
+        body:
+          mimeType: application/json
+          text: |
+            {
+              "email": "outro-aluno-{{ _.sufixo }}@example.test",
+              "senha": "{{ _.senhaDemo }}"
+            }
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 200", () => insomnia.expect(insomnia.response.code).to.eql(200));
+            if (insomnia.response.code === 200) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+              insomnia.test("Token Bearer", () => insomnia.expect(data.tipo).to.eql("Bearer"));
+              insomnia.test("Resposta contém token", () => insomnia.expect(data.token).to.exist);
+              if (data.token != null) insomnia.environment.set("outroSolicitanteToken", data.token);
+            }
+      - name: Senha incorreta
+        url: '{{ _.baseUrl }}/auth/login'
+        meta:
+          id: req_893decf5785e51e9a25cf8c61f745a60
+          sortKey: 5000
+        method: POST
+        headers:
+          - name: Content-Type
+            value: application/json
+        body:
+          mimeType: application/json
+          text: |
+            {
+              "email": "aluno-{{ _.sufixo }}@example.test",
+              "senha": "Senha-incorreta!"
+            }
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 401", () => insomnia.expect(insomnia.response.code).to.eql(401));
+            if (insomnia.response.code === 401) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+              insomnia.test("Erro JSON padronizado", () => insomnia.expect(data).to.have.all.keys("timestamp", "status", "mensagem", "caminho"));
+            }
+      - name: Registro duplicado
+        url: '{{ _.baseUrl }}/auth/registrar'
+        meta:
+          id: req_0eef03ad9ee15fcf9d91f865590dd217
+          sortKey: 6000
+        method: POST
+        headers:
+          - name: Content-Type
+            value: application/json
+        body:
+          mimeType: application/json
+          text: |
+            {
+              "nome": "Duplicado",
+              "email": "aluno-{{ _.sufixo }}@example.test",
+              "senha": "{{ _.senhaDemo }}",
+              "matricula": "123"
+            }
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 409", () => insomnia.expect(insomnia.response.code).to.eql(409));
+            if (insomnia.response.code === 409) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+              insomnia.test("Erro JSON padronizado", () => insomnia.expect(data).to.have.all.keys("timestamp", "status", "mensagem", "caminho"));
+            }
+  - name: Administração
+    meta:
+      id: fld_ad3c12023f475a3c9716c0eb9972df6d
+      sortKey: 1000
+    children:
+      - name: Criar setor
+        url: '{{ _.baseUrl }}/setores'
+        meta:
+          id: req_9410d7d9dec15adbb75f71e8ba158e9c
+          sortKey: 0
+        method: POST
+        headers:
+          - name: Content-Type
+            value: application/json
+        body:
+          mimeType: application/json
+          text: |
+            {
+              "nome": "Suporte {{ _.sufixo }}",
+              "sigla": "D{{ _.sufixo }}"
+            }
+        authentication:
+          type: bearer
+          token: '{{ _.adminToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 201", () => insomnia.expect(insomnia.response.code).to.eql(201));
+            if (insomnia.response.code === 201) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+              insomnia.test("Resposta contém id", () => insomnia.expect(data.id).to.exist);
+              if (data.id != null) insomnia.environment.set("setorId", data.id);
+            }
+      - name: Listar setores
+        url: '{{ _.baseUrl }}/setores'
+        meta:
+          id: req_e2da6688e3e25659ac8a37cab86d069f
+          sortKey: 1000
+        method: GET
+        parameters:
+          - name: page
+            value: '0'
+          - name: size
+            value: '10'
+          - name: sort
+            value: nome,asc
+        authentication:
+          type: bearer
+          token: '{{ _.adminToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 200", () => insomnia.expect(insomnia.response.code).to.eql(200));
+            if (insomnia.response.code === 200) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+            }
+      - name: Consultar setor
+        url: '{{ _.baseUrl }}/setores/{{ _.setorId }}'
+        meta:
+          id: req_00373c5b46105335a1c261cfa50b9010
+          sortKey: 2000
+        method: GET
+        authentication:
+          type: bearer
+          token: '{{ _.adminToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 200", () => insomnia.expect(insomnia.response.code).to.eql(200));
+            if (insomnia.response.code === 200) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+            }
+      - name: Atualizar setor
+        url: '{{ _.baseUrl }}/setores/{{ _.setorId }}'
+        meta:
+          id: req_4d072b374a23549f8c8d5f332fd6aa9e
+          sortKey: 3000
+        method: PUT
+        headers:
+          - name: Content-Type
+            value: application/json
+        body:
+          mimeType: application/json
+          text: |
+            {
+              "nome": "Suporte do laboratório",
+              "sigla": "D{{ _.sufixo }}"
+            }
+        authentication:
+          type: bearer
+          token: '{{ _.adminToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 200", () => insomnia.expect(insomnia.response.code).to.eql(200));
+            if (insomnia.response.code === 200) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+            }
+      - name: Criar categoria
+        url: '{{ _.baseUrl }}/categorias'
+        meta:
+          id: req_64d7283b4dcd5d6c9c28f8d9cb8d9946
+          sortKey: 4000
+        method: POST
+        headers:
+          - name: Content-Type
+            value: application/json
+        body:
+          mimeType: application/json
+          text: |
+            {
+              "nome": "Rede laboratório",
+              "descricao": "Rede do ambiente de demonstração",
+              "setorId": {{ _.setorId }}
+            }
+        authentication:
+          type: bearer
+          token: '{{ _.adminToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 201", () => insomnia.expect(insomnia.response.code).to.eql(201));
+            if (insomnia.response.code === 201) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+              insomnia.test("Resposta contém id", () => insomnia.expect(data.id).to.exist);
+              if (data.id != null) insomnia.environment.set("categoriaId", data.id);
+            }
+      - name: Listar categorias
+        url: '{{ _.baseUrl }}/categorias'
+        meta:
+          id: req_42d139e2753957c394c010d5d932228d
+          sortKey: 5000
+        method: GET
+        parameters:
+          - name: setorId
+            value: '{{ _.setorId }}'
+        authentication:
+          type: bearer
+          token: '{{ _.adminToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 200", () => insomnia.expect(insomnia.response.code).to.eql(200));
+            if (insomnia.response.code === 200) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+            }
+      - name: Consultar categoria
+        url: '{{ _.baseUrl }}/categorias/{{ _.categoriaId }}'
+        meta:
+          id: req_5d908f277770589095f5abe716d9a67e
+          sortKey: 6000
+        method: GET
+        authentication:
+          type: bearer
+          token: '{{ _.adminToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 200", () => insomnia.expect(insomnia.response.code).to.eql(200));
+            if (insomnia.response.code === 200) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+            }
+      - name: Atualizar categoria
+        url: '{{ _.baseUrl }}/categorias/{{ _.categoriaId }}'
+        meta:
+          id: req_05bb4b9f4e80521d978ffd33727772dd
+          sortKey: 7000
+        method: PUT
+        headers:
+          - name: Content-Type
+            value: application/json
+        body:
+          mimeType: application/json
+          text: |
+            {
+              "nome": "Rede laboratório",
+              "descricao": "Acesso e conectividade",
+              "setorId": {{ _.setorId }}
+            }
+        authentication:
+          type: bearer
+          token: '{{ _.adminToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 200", () => insomnia.expect(insomnia.response.code).to.eql(200));
+            if (insomnia.response.code === 200) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+            }
+      - name: Cadastrar Técnico
+        url: '{{ _.baseUrl }}/usuarios'
+        meta:
+          id: req_1e97122409255c8d9b288958e67bf40e
+          sortKey: 8000
+        method: POST
+        headers:
+          - name: Content-Type
+            value: application/json
+        body:
+          mimeType: application/json
+          text: |
+            {
+              "nome": "Técnico",
+              "email": "tecnico-{{ _.sufixo }}@example.test",
+              "senha": "{{ _.senhaDemo }}",
+              "matricula": "TEC{{ _.sufixo }}",
+              "setorId": {{ _.setorId }}
+            }
+        authentication:
+          type: bearer
+          token: '{{ _.adminToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 201", () => insomnia.expect(insomnia.response.code).to.eql(201));
+            if (insomnia.response.code === 201) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+              insomnia.test("Perfil técnico", () => insomnia.expect(data.tipo).to.eql("TECNICO"));
+              insomnia.test("Resposta contém id", () => insomnia.expect(data.id).to.exist);
+              if (data.id != null) insomnia.environment.set("tecnicoId", data.id);
+            }
+      - name: Cadastrar Outro técnico
+        url: '{{ _.baseUrl }}/usuarios'
+        meta:
+          id: req_1e0c9f411f0d5ae18d38301a5f2856c8
+          sortKey: 9000
+        method: POST
+        headers:
+          - name: Content-Type
+            value: application/json
+        body:
+          mimeType: application/json
+          text: |
+            {
+              "nome": "Outro técnico",
+              "email": "outro-tecnico-{{ _.sufixo }}@example.test",
+              "senha": "{{ _.senhaDemo }}",
+              "matricula": "TEC{{ _.sufixo }}",
+              "setorId": 2
+            }
+        authentication:
+          type: bearer
+          token: '{{ _.adminToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 201", () => insomnia.expect(insomnia.response.code).to.eql(201));
+            if (insomnia.response.code === 201) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+              insomnia.test("Perfil técnico", () => insomnia.expect(data.tipo).to.eql("TECNICO"));
+            }
+      - name: Listar usuários
+        url: '{{ _.baseUrl }}/usuarios'
+        meta:
+          id: req_f22aa0cbade8583db3befa0284f4ca02
+          sortKey: 10000
+        method: GET
+        parameters:
+          - name: tipo
+            value: TECNICO
+          - name: setorId
+            value: '{{ _.setorId }}'
+        authentication:
+          type: bearer
+          token: '{{ _.adminToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 200", () => insomnia.expect(insomnia.response.code).to.eql(200));
+            if (insomnia.response.code === 200) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+            }
+      - name: Consultar técnico
+        url: '{{ _.baseUrl }}/usuarios/{{ _.tecnicoId }}'
+        meta:
+          id: req_df1824c8657e5d14ba1b5e96342fe40b
+          sortKey: 11000
+        method: GET
+        authentication:
+          type: bearer
+          token: '{{ _.adminToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 200", () => insomnia.expect(insomnia.response.code).to.eql(200));
+            if (insomnia.response.code === 200) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+            }
+      - name: Atualização parcial de técnico
+        url: '{{ _.baseUrl }}/usuarios/{{ _.tecnicoId }}'
+        meta:
+          id: req_f4d86798a80252d88f3e2f7682b3391b
+          sortKey: 12000
+        method: PUT
+        headers:
+          - name: Content-Type
+            value: application/json
+        body:
+          mimeType: application/json
+          text: |
+            {
+              "nome": "Técnico de redes"
+            }
+        authentication:
+          type: bearer
+          token: '{{ _.adminToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 200", () => insomnia.expect(insomnia.response.code).to.eql(200));
+            if (insomnia.response.code === 200) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+            }
+      - name: Login técnico
+        url: '{{ _.baseUrl }}/auth/login'
+        meta:
+          id: req_11fa203e57b7542bb6ef0a2178edbb2a
+          sortKey: 13000
+        method: POST
+        headers:
+          - name: Content-Type
+            value: application/json
+        body:
+          mimeType: application/json
+          text: |
+            {
+              "email": "tecnico-{{ _.sufixo }}@example.test",
+              "senha": "{{ _.senhaDemo }}"
+            }
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 200", () => insomnia.expect(insomnia.response.code).to.eql(200));
+            if (insomnia.response.code === 200) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+              insomnia.test("Token Bearer", () => insomnia.expect(data.tipo).to.eql("Bearer"));
+              insomnia.test("Resposta contém token", () => insomnia.expect(data.token).to.exist);
+              if (data.token != null) insomnia.environment.set("tecnicoToken", data.token);
+            }
+      - name: Login técnico de outro setor
+        url: '{{ _.baseUrl }}/auth/login'
+        meta:
+          id: req_a686de6434195901b01e765a4700fa4a
+          sortKey: 14000
+        method: POST
+        headers:
+          - name: Content-Type
+            value: application/json
+        body:
+          mimeType: application/json
+          text: |
+            {
+              "email": "outro-tecnico-{{ _.sufixo }}@example.test",
+              "senha": "{{ _.senhaDemo }}"
+            }
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 200", () => insomnia.expect(insomnia.response.code).to.eql(200));
+            if (insomnia.response.code === 200) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+              insomnia.test("Token Bearer", () => insomnia.expect(data.tipo).to.eql("Bearer"));
+              insomnia.test("Resposta contém token", () => insomnia.expect(data.token).to.exist);
+              if (data.token != null) insomnia.environment.set("outroTecnicoToken", data.token);
+            }
+      - name: Criar setor temporário
+        url: '{{ _.baseUrl }}/setores'
+        meta:
+          id: req_8d4879011eeb55acbe3c07c85d615727
+          sortKey: 15000
+        method: POST
+        headers:
+          - name: Content-Type
+            value: application/json
+        body:
+          mimeType: application/json
+          text: |
+            {
+              "nome": "Temporário",
+              "sigla": "T{{ _.sufixo }}"
+            }
+        authentication:
+          type: bearer
+          token: '{{ _.adminToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 201", () => insomnia.expect(insomnia.response.code).to.eql(201));
+            if (insomnia.response.code === 201) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+              insomnia.test("Resposta contém id", () => insomnia.expect(data.id).to.exist);
+              if (data.id != null) insomnia.environment.set("setorTemporarioId", data.id);
+            }
+      - name: Criar categoria temporária
+        url: '{{ _.baseUrl }}/categorias'
+        meta:
+          id: req_9baa793679dc50758df2d3d8b6048428
+          sortKey: 16000
+        method: POST
+        headers:
+          - name: Content-Type
+            value: application/json
+        body:
+          mimeType: application/json
+          text: |
+            {
+              "nome": "Temporária",
+              "descricao": "Demonstração de exclusão",
+              "setorId": {{ _.setorTemporarioId }}
+            }
+        authentication:
+          type: bearer
+          token: '{{ _.adminToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 201", () => insomnia.expect(insomnia.response.code).to.eql(201));
+            if (insomnia.response.code === 201) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+              insomnia.test("Resposta contém id", () => insomnia.expect(data.id).to.exist);
+              if (data.id != null) insomnia.environment.set("categoriaTemporariaId", data.id);
+            }
+      - name: Excluir categoria temporária
+        url: '{{ _.baseUrl }}/categorias/{{ _.categoriaTemporariaId }}'
+        meta:
+          id: req_1dcd8a80cc275df8bfcbf7547b3aa87b
+          sortKey: 17000
+        method: DELETE
+        authentication:
+          type: bearer
+          token: '{{ _.adminToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 204", () => insomnia.expect(insomnia.response.code).to.eql(204));
+      - name: Excluir setor temporário
+        url: '{{ _.baseUrl }}/setores/{{ _.setorTemporarioId }}'
+        meta:
+          id: req_40eae49222fe525f802052c770cd197e
+          sortKey: 18000
+        method: DELETE
+        authentication:
+          type: bearer
+          token: '{{ _.adminToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 204", () => insomnia.expect(insomnia.response.code).to.eql(204));
+  - name: Chamados do solicitante
+    meta:
+      id: fld_3ddbb23b89b759f59a375a72cfcc7e8f
+      sortKey: 2000
+    children:
+      - name: Abrir chamado
+        url: '{{ _.baseUrl }}/chamados'
+        meta:
+          id: req_4c411cd931ef5d7e8f84722d562bd710
+          sortKey: 0
+        method: POST
+        headers:
+          - name: Content-Type
+            value: application/json
+        body:
+          mimeType: application/json
+          text: |
+            {
+              "titulo": "Rede instável",
+              "descricao": "Laboratório sem acesso à internet",
+              "local": "Lab 01",
+              "categoriaId": {{ _.categoriaId }}
+            }
+        authentication:
+          type: bearer
+          token: '{{ _.solicitanteToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 201", () => insomnia.expect(insomnia.response.code).to.eql(201));
+            if (insomnia.response.code === 201) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+              insomnia.test("Aberto com prioridade padrão", () => { insomnia.expect(data.status).to.eql("ABERTO"); insomnia.expect(data.prioridade).to.eql("MEDIA"); });
+              insomnia.test("Resposta contém id", () => insomnia.expect(data.id).to.exist);
+              if (data.id != null) insomnia.environment.set("chamadoId", data.id);
+            }
+      - name: Listar chamados próprios
+        url: '{{ _.baseUrl }}/chamados'
+        meta:
+          id: req_d4e038ff8bae58fe8ebfdd3ea447d222
+          sortKey: 1000
+        method: GET
+        parameters:
+          - name: status
+            value: ABERTO
+        authentication:
+          type: bearer
+          token: '{{ _.solicitanteToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 200", () => insomnia.expect(insomnia.response.code).to.eql(200));
+            if (insomnia.response.code === 200) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+            }
+      - name: Consultar chamado próprio
+        url: '{{ _.baseUrl }}/chamados/{{ _.chamadoId }}'
+        meta:
+          id: req_4c3a000dae4158e1bdba24189728a14b
+          sortKey: 2000
+        method: GET
+        authentication:
+          type: bearer
+          token: '{{ _.solicitanteToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 200", () => insomnia.expect(insomnia.response.code).to.eql(200));
+            if (insomnia.response.code === 200) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+            }
+      - name: Consultar chamados do usuário
+        url: '{{ _.baseUrl }}/usuarios/{{ _.solicitanteId }}/chamados'
+        meta:
+          id: req_855ff848710f5c6b8c7098b266ec2eeb
+          sortKey: 3000
+        method: GET
+        parameters:
+          - name: status
+            value: ABERTO
+        authentication:
+          type: bearer
+          token: '{{ _.solicitanteToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 200", () => insomnia.expect(insomnia.response.code).to.eql(200));
+            if (insomnia.response.code === 200) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+            }
+      - name: Solicitante interage
+        url: '{{ _.baseUrl }}/chamados/{{ _.chamadoId }}/interacoes'
+        meta:
+          id: req_cc49406ee90954bbad368554e2c63c0e
+          sortKey: 4000
+        method: POST
+        headers:
+          - name: Content-Type
+            value: application/json
+        body:
+          mimeType: application/json
+          text: |
+            {
+              "texto": "Problema confirmado."
+            }
+        authentication:
+          type: bearer
+          token: '{{ _.solicitanteToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 201", () => insomnia.expect(insomnia.response.code).to.eql(201));
+            if (insomnia.response.code === 201) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+            }
+      - name: Abrir chamado para cancelar
+        url: '{{ _.baseUrl }}/chamados'
+        meta:
+          id: req_0c21892eed8b58b5b6303f835e119c0b
+          sortKey: 5000
+        method: POST
+        headers:
+          - name: Content-Type
+            value: application/json
+        body:
+          mimeType: application/json
+          text: |
+            {
+              "titulo": "Rede instável",
+              "descricao": "Laboratório sem acesso à internet",
+              "local": "Lab 01",
+              "categoriaId": {{ _.categoriaId }}
+            }
+        authentication:
+          type: bearer
+          token: '{{ _.solicitanteToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 201", () => insomnia.expect(insomnia.response.code).to.eql(201));
+            if (insomnia.response.code === 201) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+              insomnia.test("Aberto com prioridade padrão", () => { insomnia.expect(data.status).to.eql("ABERTO"); insomnia.expect(data.prioridade).to.eql("MEDIA"); });
+              insomnia.test("Resposta contém id", () => insomnia.expect(data.id).to.exist);
+              if (data.id != null) insomnia.environment.set("chamadoCancelamentoId", data.id);
+            }
+      - name: Cancelar chamado aberto
+        url: '{{ _.baseUrl }}/chamados/{{ _.chamadoCancelamentoId }}/cancelar'
+        meta:
+          id: req_2ccc419dd9e85de2b358b2d295f760f8
+          sortKey: 6000
+        method: PATCH
+        authentication:
+          type: bearer
+          token: '{{ _.solicitanteToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 200", () => insomnia.expect(insomnia.response.code).to.eql(200));
+            if (insomnia.response.code === 200) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+              insomnia.test("Status CANCELADO", () => insomnia.expect(data.status).to.eql("CANCELADO"));
+            }
+  - name: Atendimento técnico
+    meta:
+      id: fld_cbc525689bb35df6a19da4eda8c558fb
+      sortKey: 3000
+    children:
+      - name: Listar chamados do setor
+        url: '{{ _.baseUrl }}/chamados'
+        meta:
+          id: req_09507aa84b20556fa72b06d1d269062b
+          sortKey: 0
+        method: GET
+        parameters:
+          - name: status
+            value: ABERTO
+          - name: setorId
+            value: '{{ _.setorId }}'
+        authentication:
+          type: bearer
+          token: '{{ _.tecnicoToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 200", () => insomnia.expect(insomnia.response.code).to.eql(200));
+            if (insomnia.response.code === 200) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+            }
+      - name: Assumir chamado
+        url: '{{ _.baseUrl }}/chamados/{{ _.chamadoId }}/assumir'
+        meta:
+          id: req_4487a9207fb75605ab35936ebbd5aa40
+          sortKey: 1000
+        method: PATCH
+        authentication:
+          type: bearer
+          token: '{{ _.tecnicoToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 200", () => insomnia.expect(insomnia.response.code).to.eql(200));
+            if (insomnia.response.code === 200) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+              insomnia.test("Status EM_ATENDIMENTO", () => insomnia.expect(data.status).to.eql("EM_ATENDIMENTO"));
+            }
+      - name: Registrar interação
+        url: '{{ _.baseUrl }}/chamados/{{ _.chamadoId }}/interacoes'
+        meta:
+          id: req_ca71db18c1015990825954721f97bba7
+          sortKey: 2000
+        method: POST
+        headers:
+          - name: Content-Type
+            value: application/json
+        body:
+          mimeType: application/json
+          text: |
+            {
+              "texto": "Diagnóstico registrado."
+            }
+        authentication:
+          type: bearer
+          token: '{{ _.tecnicoToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 201", () => insomnia.expect(insomnia.response.code).to.eql(201));
+            if (insomnia.response.code === 201) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+            }
+      - name: Resolver chamado
+        url: '{{ _.baseUrl }}/chamados/{{ _.chamadoId }}/resolver'
+        meta:
+          id: req_3d07f5ea6a2851b2a16add6ad7781800
+          sortKey: 3000
+        method: PATCH
+        headers:
+          - name: Content-Type
+            value: application/json
+        body:
+          mimeType: application/json
+          text: |
+            {
+              "solucao": "Conexão restabelecida."
+            }
+        authentication:
+          type: bearer
+          token: '{{ _.tecnicoToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 200", () => insomnia.expect(insomnia.response.code).to.eql(200));
+            if (insomnia.response.code === 200) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+              insomnia.test("Status RESOLVIDO", () => insomnia.expect(data.status).to.eql("RESOLVIDO"));
+            }
+      - name: Consultar atendimento finalizado
+        url: '{{ _.baseUrl }}/chamados/{{ _.chamadoId }}'
+        meta:
+          id: req_1c652e2e8d3650d9b806caa961a8118e
+          sortKey: 4000
+        method: GET
+        authentication:
+          type: bearer
+          token: '{{ _.tecnicoToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 200", () => insomnia.expect(insomnia.response.code).to.eql(200));
+            if (insomnia.response.code === 200) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+              insomnia.test("Status RESOLVIDO", () => insomnia.expect(data.status).to.eql("RESOLVIDO"));
+            }
+  - name: Testes de autorização
+    meta:
+      id: fld_d5e4b648ec3451ba8f9e2a828d5adf24
+      sortKey: 4000
+    children:
+      - name: Sem token
+        url: '{{ _.baseUrl }}/chamados'
+        meta:
+          id: req_109451437ce25374962838f2145790ae
+          sortKey: 0
+        method: GET
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 401", () => insomnia.expect(insomnia.response.code).to.eql(401));
+            if (insomnia.response.code === 401) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+              insomnia.test("Erro JSON padronizado", () => insomnia.expect(data).to.have.all.keys("timestamp", "status", "mensagem", "caminho"));
+            }
+      - name: Outro solicitante recebe 403
+        url: '{{ _.baseUrl }}/chamados/{{ _.chamadoId }}'
+        meta:
+          id: req_2b43ef0874555554bd763d772681aa16
+          sortKey: 1000
+        method: GET
+        authentication:
+          type: bearer
+          token: '{{ _.outroSolicitanteToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 403", () => insomnia.expect(insomnia.response.code).to.eql(403));
+            if (insomnia.response.code === 403) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+              insomnia.test("Erro JSON padronizado", () => insomnia.expect(data).to.have.all.keys("timestamp", "status", "mensagem", "caminho"));
+            }
+      - name: Técnico de outro setor recebe 403
+        url: '{{ _.baseUrl }}/chamados/{{ _.chamadoId }}'
+        meta:
+          id: req_22b53b3d583651808af17cb12751f912
+          sortKey: 2000
+        method: GET
+        authentication:
+          type: bearer
+          token: '{{ _.outroTecnicoToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 403", () => insomnia.expect(insomnia.response.code).to.eql(403));
+            if (insomnia.response.code === 403) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+              insomnia.test("Erro JSON padronizado", () => insomnia.expect(data).to.have.all.keys("timestamp", "status", "mensagem", "caminho"));
+            }
+      - name: Desativar técnico
+        url: '{{ _.baseUrl }}/usuarios/{{ _.tecnicoId }}/desativar'
+        meta:
+          id: req_90000c28cb4b5170bb3ed3113b324c62
+          sortKey: 3000
+        method: PATCH
+        authentication:
+          type: bearer
+          token: '{{ _.adminToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 200", () => insomnia.expect(insomnia.response.code).to.eql(200));
+            if (insomnia.response.code === 200) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+            }
+      - name: Token anterior do técnico desativado
+        url: '{{ _.baseUrl }}/chamados'
+        meta:
+          id: req_2b75bf2c008452f18e7b25900e1807b2
+          sortKey: 4000
+        method: GET
+        authentication:
+          type: bearer
+          token: '{{ _.tecnicoToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 401", () => insomnia.expect(insomnia.response.code).to.eql(401));
+            if (insomnia.response.code === 401) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+              insomnia.test("Erro JSON padronizado", () => insomnia.expect(data).to.have.all.keys("timestamp", "status", "mensagem", "caminho"));
+            }
+  - name: Testes de regras de negócio
+    meta:
+      id: fld_ea04d1a6526d58d1b6e54e314e2a1274
+      sortKey: 5000
+    children:
+      - name: Interação após resolução
+        url: '{{ _.baseUrl }}/chamados/{{ _.chamadoId }}/interacoes'
+        meta:
+          id: req_b724662f53e0529ca5ab4ecaf787c438
+          sortKey: 0
+        method: POST
+        headers:
+          - name: Content-Type
+            value: application/json
+        body:
+          mimeType: application/json
+          text: |
+            {
+              "texto": "Encerrado"
+            }
+        authentication:
+          type: bearer
+          token: '{{ _.solicitanteToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 409", () => insomnia.expect(insomnia.response.code).to.eql(409));
+            if (insomnia.response.code === 409) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+              insomnia.test("Erro JSON padronizado", () => insomnia.expect(data).to.have.all.keys("timestamp", "status", "mensagem", "caminho"));
+            }
+      - name: Excluir categoria vinculada
+        url: '{{ _.baseUrl }}/categorias/{{ _.categoriaId }}'
+        meta:
+          id: req_7b39dd0146115abf8220664af0a56ab5
+          sortKey: 1000
+        method: DELETE
+        authentication:
+          type: bearer
+          token: '{{ _.adminToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 409", () => insomnia.expect(insomnia.response.code).to.eql(409));
+            if (insomnia.response.code === 409) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+              insomnia.test("Erro JSON padronizado", () => insomnia.expect(data).to.have.all.keys("timestamp", "status", "mensagem", "caminho"));
+            }
+      - name: Excluir setor vinculado
+        url: '{{ _.baseUrl }}/setores/{{ _.setorId }}'
+        meta:
+          id: req_19740b916a86580ea449ecdc92442c1c
+          sortKey: 2000
+        method: DELETE
+        authentication:
+          type: bearer
+          token: '{{ _.adminToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 409", () => insomnia.expect(insomnia.response.code).to.eql(409));
+            if (insomnia.response.code === 409) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+              insomnia.test("Erro JSON padronizado", () => insomnia.expect(data).to.have.all.keys("timestamp", "status", "mensagem", "caminho"));
+            }
+      - name: Período inválido
+        url: '{{ _.baseUrl }}/chamados'
+        meta:
+          id: req_acfc507a49e55aa9b42d043c03c207fa
+          sortKey: 3000
+        method: GET
+        parameters:
+          - name: dataInicio
+            value: '2090-01-01T00:00:00'
+          - name: dataFim
+            value: '2000-01-01T00:00:00'
+        authentication:
+          type: bearer
+          token: '{{ _.adminToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 400", () => insomnia.expect(insomnia.response.code).to.eql(400));
+            if (insomnia.response.code === 400) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+              insomnia.test("Erro JSON padronizado", () => insomnia.expect(data).to.have.all.keys("timestamp", "status", "mensagem", "caminho"));
+            }
+  - name: Paginação e filtros
+    meta:
+      id: fld_91e2de8999315e1c993442b4af404264
+      sortKey: 6000
+    children:
+      - name: Categorias por setor e nome
+        url: '{{ _.baseUrl }}/setores/{{ _.setorId }}/categorias'
+        meta:
+          id: req_0810210a8f5059ad8cdeec1edc553e4a
+          sortKey: 0
+        method: GET
+        parameters:
+          - name: nome
+            value: rede
+          - name: page
+            value: '0'
+          - name: size
+            value: '10'
+        authentication:
+          type: bearer
+          token: '{{ _.adminToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 200", () => insomnia.expect(insomnia.response.code).to.eql(200));
+            if (insomnia.response.code === 200) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+            }
+      - name: Filtrar chamados combinando status e setor
+        url: '{{ _.baseUrl }}/chamados'
+        meta:
+          id: req_933a7a766aa35e4398643f5a872d967c
+          sortKey: 1000
+        method: GET
+        parameters:
+          - name: status
+            value: RESOLVIDO
+          - name: setorId
+            value: '{{ _.setorId }}'
+          - name: page
+            value: '0'
+          - name: size
+            value: '50'
+          - name: sort
+            value: dataAbertura,desc
+        authentication:
+          type: bearer
+          token: '{{ _.adminToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 200", () => insomnia.expect(insomnia.response.code).to.eql(200));
+            if (insomnia.response.code === 200) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+              insomnia.test("Metadados da página", () => insomnia.expect(data).to.have.all.keys("content", "number", "size", "totalElements", "totalPages"));
+            }
+  - name: Demonstração da entrevista
+    meta:
+      id: fld_46852025344f5b13bd3d3ed86682f7ec
+      sortKey: 7000
+    children:
+      - name: Login ADMIN
+        url: '{{ _.baseUrl }}/auth/login'
+        meta:
+          id: req_1937816566ac54dc98d194cae183d544
+          sortKey: 0
+        method: POST
+        headers:
+          - name: Content-Type
+            value: application/json
+        body:
+          mimeType: application/json
+          text: |
+            {
+              "email": "{{ _.adminEmail }}",
+              "senha": "{{ _.adminSenha }}"
+            }
+        scripts:
+          preRequest: |
+            insomnia.environment.set("sufixo", Date.now().toString(36) + Math.random().toString(36).slice(2, 7));
+            insomnia.environment.set("setorId", "1");
+            insomnia.environment.set("categoriaId", "1");
+          afterResponse: |
+            insomnia.test("HTTP 200", () => insomnia.expect(insomnia.response.code).to.eql(200));
+            if (insomnia.response.code === 200) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+              insomnia.test("Token Bearer", () => insomnia.expect(data.tipo).to.eql("Bearer"));
+              insomnia.test("Resposta contém token", () => insomnia.expect(data.token).to.exist);
+              if (data.token != null) insomnia.environment.set("adminToken", data.token);
+            }
+      - name: Cadastrar Técnico
+        url: '{{ _.baseUrl }}/usuarios'
+        meta:
+          id: req_e429a36e2dfb5a38b69741a4b353713f
+          sortKey: 1000
+        method: POST
+        headers:
+          - name: Content-Type
+            value: application/json
+        body:
+          mimeType: application/json
+          text: |
+            {
+              "nome": "Técnico",
+              "email": "tecnico-{{ _.sufixo }}@example.test",
+              "senha": "{{ _.senhaDemo }}",
+              "matricula": "TEC{{ _.sufixo }}",
+              "setorId": {{ _.setorId }}
+            }
+        authentication:
+          type: bearer
+          token: '{{ _.adminToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 201", () => insomnia.expect(insomnia.response.code).to.eql(201));
+            if (insomnia.response.code === 201) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+              insomnia.test("Perfil técnico", () => insomnia.expect(data.tipo).to.eql("TECNICO"));
+              insomnia.test("Resposta contém id", () => insomnia.expect(data.id).to.exist);
+              if (data.id != null) insomnia.environment.set("tecnicoId", data.id);
+            }
+      - name: Registrar Solicitante
+        url: '{{ _.baseUrl }}/auth/registrar'
+        meta:
+          id: req_a2f1882a8ee253efaeda207c6a7b9421
+          sortKey: 2000
+        method: POST
+        headers:
+          - name: Content-Type
+            value: application/json
+        body:
+          mimeType: application/json
+          text: |
+            {
+              "nome": "Solicitante",
+              "email": "aluno-{{ _.sufixo }}@example.test",
+              "senha": "{{ _.senhaDemo }}",
+              "matricula": "MAT{{ _.sufixo }}"
+            }
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 201", () => insomnia.expect(insomnia.response.code).to.eql(201));
+            if (insomnia.response.code === 201) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+              insomnia.test("Perfil solicitante", () => insomnia.expect(data.tipo).to.eql("SOLICITANTE"));
+              insomnia.test("Resposta contém id", () => insomnia.expect(data.id).to.exist);
+              if (data.id != null) insomnia.environment.set("solicitanteId", data.id);
+            }
+      - name: Login solicitante
+        url: '{{ _.baseUrl }}/auth/login'
+        meta:
+          id: req_e1a17833f002536f953ab1c08dc8906e
+          sortKey: 3000
+        method: POST
+        headers:
+          - name: Content-Type
+            value: application/json
+        body:
+          mimeType: application/json
+          text: |
+            {
+              "email": "aluno-{{ _.sufixo }}@example.test",
+              "senha": "{{ _.senhaDemo }}"
+            }
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 200", () => insomnia.expect(insomnia.response.code).to.eql(200));
+            if (insomnia.response.code === 200) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+              insomnia.test("Token Bearer", () => insomnia.expect(data.tipo).to.eql("Bearer"));
+              insomnia.test("Resposta contém token", () => insomnia.expect(data.token).to.exist);
+              if (data.token != null) insomnia.environment.set("solicitanteToken", data.token);
+            }
+      - name: Abrir chamado
+        url: '{{ _.baseUrl }}/chamados'
+        meta:
+          id: req_3b45a0b9f0bf563c80606c95eda99987
+          sortKey: 4000
+        method: POST
+        headers:
+          - name: Content-Type
+            value: application/json
+        body:
+          mimeType: application/json
+          text: |
+            {
+              "titulo": "Rede instável",
+              "descricao": "Laboratório sem acesso à internet",
+              "local": "Lab 01",
+              "categoriaId": {{ _.categoriaId }}
+            }
+        authentication:
+          type: bearer
+          token: '{{ _.solicitanteToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 201", () => insomnia.expect(insomnia.response.code).to.eql(201));
+            if (insomnia.response.code === 201) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+              insomnia.test("Aberto com prioridade padrão", () => { insomnia.expect(data.status).to.eql("ABERTO"); insomnia.expect(data.prioridade).to.eql("MEDIA"); });
+              insomnia.test("Resposta contém id", () => insomnia.expect(data.id).to.exist);
+              if (data.id != null) insomnia.environment.set("chamadoId", data.id);
+            }
+      - name: Login técnico
+        url: '{{ _.baseUrl }}/auth/login'
+        meta:
+          id: req_932ebce4ebf55c689d8dd3dee65f69ab
+          sortKey: 5000
+        method: POST
+        headers:
+          - name: Content-Type
+            value: application/json
+        body:
+          mimeType: application/json
+          text: |
+            {
+              "email": "tecnico-{{ _.sufixo }}@example.test",
+              "senha": "{{ _.senhaDemo }}"
+            }
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 200", () => insomnia.expect(insomnia.response.code).to.eql(200));
+            if (insomnia.response.code === 200) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+              insomnia.test("Token Bearer", () => insomnia.expect(data.tipo).to.eql("Bearer"));
+              insomnia.test("Resposta contém token", () => insomnia.expect(data.token).to.exist);
+              if (data.token != null) insomnia.environment.set("tecnicoToken", data.token);
+            }
+      - name: Assumir chamado
+        url: '{{ _.baseUrl }}/chamados/{{ _.chamadoId }}/assumir'
+        meta:
+          id: req_3a26e13f68e8502fa8d67191beb8e95f
+          sortKey: 6000
+        method: PATCH
+        authentication:
+          type: bearer
+          token: '{{ _.tecnicoToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 200", () => insomnia.expect(insomnia.response.code).to.eql(200));
+            if (insomnia.response.code === 200) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+              insomnia.test("Status EM_ATENDIMENTO", () => insomnia.expect(data.status).to.eql("EM_ATENDIMENTO"));
+            }
+      - name: Registrar interação
+        url: '{{ _.baseUrl }}/chamados/{{ _.chamadoId }}/interacoes'
+        meta:
+          id: req_420cefbbb755550cbcade280885b2313
+          sortKey: 7000
+        method: POST
+        headers:
+          - name: Content-Type
+            value: application/json
+        body:
+          mimeType: application/json
+          text: |
+            {
+              "texto": "Diagnóstico registrado."
+            }
+        authentication:
+          type: bearer
+          token: '{{ _.tecnicoToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 201", () => insomnia.expect(insomnia.response.code).to.eql(201));
+            if (insomnia.response.code === 201) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+            }
+      - name: Resolver chamado
+        url: '{{ _.baseUrl }}/chamados/{{ _.chamadoId }}/resolver'
+        meta:
+          id: req_99a611cf382f5cffb731b58928172e32
+          sortKey: 8000
+        method: PATCH
+        headers:
+          - name: Content-Type
+            value: application/json
+        body:
+          mimeType: application/json
+          text: |
+            {
+              "solucao": "Conexão restabelecida."
+            }
+        authentication:
+          type: bearer
+          token: '{{ _.tecnicoToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 200", () => insomnia.expect(insomnia.response.code).to.eql(200));
+            if (insomnia.response.code === 200) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+              insomnia.test("Status RESOLVIDO", () => insomnia.expect(data.status).to.eql("RESOLVIDO"));
+            }
+      - name: Consultar chamado finalizado
+        url: '{{ _.baseUrl }}/chamados/{{ _.chamadoId }}'
+        meta:
+          id: req_e854377cb06154a8a8cd7ac76f073f8d
+          sortKey: 9000
+        method: GET
+        authentication:
+          type: bearer
+          token: '{{ _.solicitanteToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 200", () => insomnia.expect(insomnia.response.code).to.eql(200));
+            if (insomnia.response.code === 200) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+              insomnia.test("Status RESOLVIDO", () => insomnia.expect(data.status).to.eql("RESOLVIDO"));
+            }
+      - name: Ausência de token gera 401
+        url: '{{ _.baseUrl }}/chamados/{{ _.chamadoId }}'
+        meta:
+          id: req_3969dcde8f785b74b799401bfe90667c
+          sortKey: 10000
+        method: GET
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 401", () => insomnia.expect(insomnia.response.code).to.eql(401));
+            if (insomnia.response.code === 401) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+              insomnia.test("Erro JSON padronizado", () => insomnia.expect(data).to.have.all.keys("timestamp", "status", "mensagem", "caminho"));
+            }
+      - name: Solicitante não pode atribuir e recebe 403
+        url: '{{ _.baseUrl }}/chamados/{{ _.chamadoId }}/assumir'
+        meta:
+          id: req_e561dc590ca25622ae6b6f6354cdad14
+          sortKey: 11000
+        method: PATCH
+        authentication:
+          type: bearer
+          token: '{{ _.solicitanteToken }}'
+          prefix: Bearer
+        scripts:
+          afterResponse: |
+            insomnia.test("HTTP 403", () => insomnia.expect(insomnia.response.code).to.eql(403));
+            if (insomnia.response.code === 403) {
+              const data = insomnia.response.json();
+              insomnia.test("Sem campos de senha na resposta", () => {
+                insomnia.expect(data).not.to.have.property("senha");
+                insomnia.expect(data).not.to.have.property("password");
+              });
+              insomnia.test("Erro JSON padronizado", () => insomnia.expect(data).to.have.all.keys("timestamp", "status", "mensagem", "caminho"));
+            }
+environments:
+  name: Base Environment
+  meta:
+    id: env_6778d2aaa2a85d5e88f260cdaff514c9
+  data:
+    baseUrl: http://localhost:8080
+    adminEmail: admin@ifrn.edu.br
+    adminSenha: Admin123!
+    senhaDemo: ExemploLocal-123!
+    sufixo: ''
+    adminToken: ''
+    solicitanteToken: ''
+    outroSolicitanteToken: ''
+    tecnicoToken: ''
+    outroTecnicoToken: ''
+    setorId: '1'
+    categoriaId: '1'
+    chamadoId: ''
+    tecnicoId: ''
+    solicitanteId: ''
+    outroSolicitanteId: ''
+    chamadoCancelamentoId: ''
+    setorTemporarioId: ''
+    categoriaTemporariaId: ''
+  subEnvironments:
+    - name: Local
+      meta:
+        id: env_2a6383588d8357b29e2021cc8cb999fd
+      data: {}

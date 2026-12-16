@@ -1,6 +1,6 @@
 package br.edu.ifrn.chamados.dto;
 
-public record CategoriaRespostaDTO(
+public record CategoriaResponse(
         Long id,
         String nome,
         String descricao,
